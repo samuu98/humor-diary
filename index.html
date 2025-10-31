@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diario dell'Umore e del Benessere</title>
+    <title>Diario della Ciclotimia</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body {
@@ -42,12 +42,15 @@
         .form-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
+            gap: 25px;
             margin-bottom: 30px;
         }
         .form-group {
             display: flex;
             flex-direction: column;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
         }
         label {
             margin-bottom: 8px;
@@ -61,11 +64,17 @@
             font-size: 1em;
             width: 100%;
             box-sizing: border-box;
+            background-color: #fff;
         }
         input[type="range"] {
             width: 100%;
+            margin: 5px 0;
         }
         .range-container {
+            display: flex;
+            flex-direction: column;
+        }
+        .range-slider-group {
             display: flex;
             align-items: center;
             gap: 15px;
@@ -74,6 +83,31 @@
             font-weight: bold;
             color: #3498db;
             min-width: 25px;
+            text-align: center;
+        }
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #777;
+            padding: 0 5px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #fdf5e6;
+            padding: 12px;
+            border-radius: 5px;
+            border-left: 5px solid #f39c12;
+        }
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: bold;
+        }
+        .checkbox-group input {
+             width: 18px;
+             height: 18px;
         }
         textarea {
             resize: vertical;
@@ -140,75 +174,98 @@
 <body>
 
     <div class="container">
-        <h1>Diario dell'Umore e del Benessere</h1>
+        <h1>Diario della Ciclotimia</h1>
         <p class="intro">
-            <b>I tuoi dati vengono salvati automaticamente nel browser.</b> Non è necessario salvare manualmente per l'uso quotidiano.
-            Usa i pulsanti "Salva su File" (Export) e "Carica da File" (Import) per creare backup o per trasferire i dati su un altro dispositivo.
+            <b>I tuoi dati vengono salvati automaticamente nel browser.</b> Non è necessario salvare manualmente.
+            Usa i pulsanti "Export" e "Import" per creare backup o per trasferire i dati su un altro dispositivo.
         </p>
 
-        <h2>Inserisci i dati di oggi</h2>
+        <h2>Registra la giornata</h2>
         <form id="moodForm">
             <div class="form-grid">
                 <div class="form-group">
                     <label for="date">Data</label>
                     <input type="date" id="date" required>
                 </div>
-
-                <div class="form-group">
-                    <label for="mood">Come ti senti oggi? (Umore)</label>
+                
+                <div class="form-group full-width">
+                    <label for="mood">1. UMORE (Stato Emotivo)</label>
                     <select id="mood" required>
-                        <option value="" disabled selected>-- Seleziona un'opzione --</option>
-                        <optgroup label="Stati Elevati / Ipomania">
-                            <option value="10">10 - Euforia/Ipomania Intensa: energia incontenibile, pensieri veloci, quasi nessun bisogno di sonno, grande ottimismo, irritabilità.</option>
-                            <option value="9">9 - Molto Alto/Ipomania: grande energia, creatività, socievolezza. Sensazione di poter fare qualsiasi cosa.</option>
-                            <option value="8">8 - Elevato/Positivo: pieno di energia, molto ottimista e produttivo. Una giornata eccellente.</option>
+                        <option value="" disabled selected>-- Come ti senti emotivamente? --</option>
+                        <optgroup label="Polo Elevato / Ipomania">
+                            <option value="10">10 (Euforia Intensa): Energia incontenibile, pensieri che corrono, quasi nessun bisogno di sonno, irritabilità, sensazione di onnipotenza.</option>
+                            <option value="9">9 (Molto Euforico): Grande energia, creatività esplosiva, forte desiderio di socialità. Difficoltà a stare fermi.</option>
+                            <option value="8">8 (Umore Elevato): Pieno di energia, ottimismo e produttività. Una giornata eccellente, sopra le righe.</option>
                         </optgroup>
-                        <optgroup label="Stati Stabili / Eutimia">
-                            <option value="7">7 - Buono: umore chiaramente positivo, stabile, con buona energia.</option>
-                            <option value="6">6 - Leggermente Positivo: sereno, tranquillo, leggermente sopra la media.</option>
-                            <option value="5">5 - Stabile/Neutro: umore equilibrato, né particolarmente felice né triste. Calma.</option>
+                        <optgroup label="Stato Stabile / Eutimia">
+                            <option value="7">7 (Positivo): Umore chiaramente positivo e stabile, con buona energia e motivazione.</option>
+                            <option value="6">6 (Sereno): Tranquillo, leggermente sopra la media, ben disposto.</option>
+                            <option value="5">5 (Stabile/Neutro): Umore equilibrato, né felice né triste. Stato di calma e normalità.</option>
                         </optgroup>
-                         <optgroup label="Stati Bassi / Ipodepressione">
-                            <option value="4">4 - Leggermente Sottotono: un po' giù, stanchezza, poca motivazione ma ancora funzionale.</option>
-                            <option value="3">3 - Basso/Ipodepressivo: tristezza, apatia, ansia, fatica a svolgere le attività quotidiane.</option>
-                            <option value="2">2 - Molto Basso/Depressivo: sentimenti di vuoto, profonda tristezza, forte ansia o agitazione. Tendenza all'isolamento.</option>
-                            <option value="1">1 - Gravemente Depresso: profonda sofferenza, sentimenti di disperazione, incapacità di alzarsi dal letto.</option>
+                         <optgroup label="Polo Basso / Depressione">
+                            <option value="4">4 (Sottotono): Un po' giù, stanco, poca motivazione ma ancora funzionale nelle attività principali.</option>
+                            <option value="3">3 (Depresso): Tristezza, apatia, ansia, fatica a svolgere le attività quotidiane. "Nebbia mentale".</option>
+                            <option value="2">2 (Molto Depresso): Sentimenti di vuoto, profonda tristezza, forte ansia. Tendenza all'isolamento.</option>
+                            <option value="1">1 (Gravemente Depresso): Profonda sofferenza, sentimenti di disperazione, incapacità di alzarsi dal letto.</option>
                         </optgroup>
                     </select>
                 </div>
-                
+
                 <div class="form-group">
-                    <label for="energy">Livello di Energia (da 1 a 10)</label>
+                    <label for="thought">2. PENSIERO (Chiarezza Mentale)</label>
                     <div class="range-container">
-                        <input type="range" id="energy" min="1" max="10" value="5" step="1">
-                        <span class="range-value" id="energy-value">5</span>
+                        <div class="range-slider-group">
+                            <input type="range" id="thought" min="1" max="5" value="3" step="1">
+                            <span class="range-value" id="thought-value">3</span>
+                        </div>
+                        <div class="range-labels">
+                            <span>1: Confuso/Lento</span>
+                            <span>3: Chiaro</span>
+                            <span>5: Accelerato/Ossessivo</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="anxiety">Livello di Ansia/Agitazione (da 1 a 10)</label>
+                    <label for="energy">3. ENERGIA (Livello Fisico)</label>
                     <div class="range-container">
-                        <input type="range" id="anxiety" min="1" max="10" value="5" step="1">
-                        <span class="range-value" id="anxiety-value">5</span>
+                        <div class="range-slider-group">
+                            <input type="range" id="energy" min="1" max="5" value="3" step="1">
+                            <span class="range-value" id="energy-value">3</span>
+                        </div>
+                        <div class="range-labels">
+                            <span>1: Sfinimento</span>
+                            <span>3: Benessere</span>
+                            <span>5: Agitazione</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="sleep">Ore di Sonno</label>
                      <div class="range-container">
-                        <input type="range" id="sleep" min="0" max="14" value="7" step="0.5">
-                        <span class="range-value" id="sleep-value">7.0</span>
+                        <div class="range-slider-group">
+                            <input type="range" id="sleep" min="0" max="14" value="7" step="0.5">
+                            <span class="range-value" id="sleep-value">7.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                     <div class="checkbox-group">
+                        <input type="checkbox" id="mixedState">
+                        <label for="mixedState">Ho percepito uno "Stato Misto"</label>
                     </div>
                 </div>
                 
-                <div class="form-group" style="grid-column: 1 / -1;">
-                    <label for="notes">Note del giorno (eventi, pensieri, sintomi, ciclo, farmaci...)</label>
-                    <textarea id="notes" placeholder="Es: Oggi mi sono sentito/a molto agitato/a senza motivo apparente. Ho litigato con un collega. Inizio del ciclo mestruale."></textarea>
+                <div class="form-group full-width">
+                    <label for="notes">Note del giorno (eventi, pensieri, trigger, sintomi, ciclo, farmaci...)</label>
+                    <textarea id="notes" placeholder="Es: Oggi umore basso ma tanta agitazione fisica (stato misto). Ho litigato con un collega. Inizio del ciclo mestruale."></textarea>
                 </div>
             </div>
 
             <div class="button-group">
-                <button type="submit">Aggiungi Voce al Diario</button>
+                <button type="submit">Aggiungi / Aggiorna Voce</button>
             </div>
         </form>
 
@@ -230,8 +287,9 @@
                     <tr>
                         <th>Data</th>
                         <th>Umore</th>
+                        <th>Pensiero</th>
                         <th>Energia</th>
-                        <th>Ansia</th>
+                        <th>Stato Misto</th>
                         <th>Sonno (h)</th>
                         <th>Note</th>
                     </tr>
@@ -244,16 +302,18 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // Riferimenti agli elementi del DOM
     const form = document.getElementById('moodForm');
     const dateInput = document.getElementById('date');
     const moodInput = document.getElementById('mood');
+    const thoughtInput = document.getElementById('thought');
     const energyInput = document.getElementById('energy');
-    const anxietyInput = document.getElementById('anxiety');
     const sleepInput = document.getElementById('sleep');
+    const mixedStateInput = document.getElementById('mixedState');
     const notesInput = document.getElementById('notes');
 
+    const thoughtValue = document.getElementById('thought-value');
     const energyValue = document.getElementById('energy-value');
-    const anxietyValue = document.getElementById('anxiety-value');
     const sleepValue = document.getElementById('sleep-value');
 
     const tableBody = document.getElementById('table-body');
@@ -263,10 +323,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctx = document.getElementById('moodChart').getContext('2d');
     let moodChart;
     
-    const LOCAL_STORAGE_KEY = 'moodTrackerData';
+    const LOCAL_STORAGE_KEY = 'cyclothymiaTrackerData';
     let data = [];
 
-    // --- NUOVE FUNZIONI PER LOCALSTORAGE ---
+    // Funzioni per la gestione dei dati
     function saveDataToLocalStorage() {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
     }
@@ -278,32 +338,42 @@ document.addEventListener('DOMContentLoaded', () => {
                 data = JSON.parse(savedData);
             } catch (error) {
                 console.error("Errore nel parsing dei dati dal localStorage:", error);
-                data = []; // Resetta in caso di dati corrotti
+                data = [];
             }
         }
     }
-    // --- FINE NUOVE FUNZIONI ---
+    
+    function sortData() {
+        data.sort((a, b) => new Date(a.date) - new Date(b.date));
+    }
 
-    // Carica i dati all'avvio della pagina
+    // Caricamento iniziale
     loadDataFromLocalStorage();
     sortData();
     render();
-
+    
+    // Imposta la data di oggi e i valori di default
     dateInput.value = new Date().toISOString().split('T')[0];
+    thoughtValue.textContent = thoughtInput.value;
+    energyValue.textContent = energyInput.value;
+    sleepValue.textContent = parseFloat(sleepInput.value).toFixed(1);
 
+    // Event listeners per gli slider
+    thoughtInput.addEventListener('input', () => thoughtValue.textContent = thoughtInput.value);
     energyInput.addEventListener('input', () => energyValue.textContent = energyInput.value);
-    anxietyInput.addEventListener('input', () => anxietyValue.textContent = anxietyInput.value);
     sleepInput.addEventListener('input', () => sleepValue.textContent = parseFloat(sleepInput.value).toFixed(1));
 
+    // Gestione del submit del form
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
         const entry = {
             date: dateInput.value,
             mood: parseInt(moodInput.value),
+            thought: parseInt(thoughtInput.value),
             energy: parseInt(energyInput.value),
-            anxiety: parseInt(anxietyInput.value),
             sleep: parseFloat(sleepInput.value),
+            mixedState: mixedStateInput.checked,
             notes: notesInput.value,
             id: Date.now()
         };
@@ -320,15 +390,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         sortData();
-        saveDataToLocalStorage(); // <<-- Salva automaticamente dopo ogni aggiunta
+        saveDataToLocalStorage();
         render();
         form.reset();
         dateInput.value = new Date().toISOString().split('T')[0];
-        energyValue.textContent = '5';
-        anxietyValue.textContent = '5';
+        thoughtValue.textContent = '3';
+        energyValue.textContent = '3';
         sleepValue.textContent = '7.0';
     });
 
+    // Gestione Import/Export
     saveButton.addEventListener('click', () => {
         if (data.length === 0) {
             alert('Non ci sono dati da salvare.');
@@ -340,7 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const a = document.createElement('a');
         a.href = url;
         const today = new Date().toISOString().slice(0, 10);
-        a.download = `dati_umore_backup_${today}.json`;
+        a.download = `diario_ciclotimia_backup_${today}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -351,9 +422,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const file = e.target.files[0];
         if (!file) return;
 
-        // <<-- Aggiunta conferma per sovrascrittura
         if (data.length > 0 && !confirm('Caricando un file sovrascriverai i dati salvati nel browser. Vuoi continuare?')) {
-            fileInput.value = ''; // Resetta l'input per permettere di ricaricare lo stesso file
+            fileInput.value = '';
             return;
         }
 
@@ -364,24 +434,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (Array.isArray(loadedData)) {
                     data = loadedData;
                     sortData();
-                    saveDataToLocalStorage(); // <<-- Salva i nuovi dati importati nel browser
+                    saveDataToLocalStorage();
                     render();
                     alert(`Caricati con successo ${data.length} record.`);
                 } else {
-                    throw new Error('Il file non contiene un array di dati valido.');
+                    throw new Error('Il file non contiene dati validi.');
                 }
             } catch (error) {
-                alert('Errore nel caricamento del file. Assicurati che sia un file JSON valido generato da questa applicazione.\n' + error.message);
+                alert('Errore nel caricamento del file. Assicurati che sia un file JSON valido.\n' + error.message);
             }
         };
         reader.readAsText(file);
         fileInput.value = '';
     });
     
-    function sortData() {
-        data.sort((a, b) => new Date(a.date) - new Date(b.date));
-    }
-
+    // Funzioni di rendering
     function render() {
         renderTable();
         renderChart();
@@ -394,8 +461,9 @@ document.addEventListener('DOMContentLoaded', () => {
             row.innerHTML = `
                 <td>${new Date(entry.date + 'T00:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' })}</td>
                 <td>${entry.mood}</td>
+                <td>${entry.thought}</td>
                 <td>${entry.energy}</td>
-                <td>${entry.anxiety}</td>
+                <td>${entry.mixedState ? 'Sì' : 'No'}</td>
                 <td>${entry.sleep.toFixed(1)}</td>
                 <td style="white-space: pre-wrap; word-break: break-word;">${entry.notes || ''}</td>
             `;
@@ -421,26 +489,26 @@ document.addEventListener('DOMContentLoaded', () => {
                         borderColor: '#3498db',
                         backgroundColor: 'rgba(52, 152, 219, 0.1)',
                         tension: 0.3,
-                        borderWidth: 2,
-                        yAxisID: 'y'
+                        borderWidth: 3,
+                        yAxisID: 'yMood' // Asse Y sinistro
                     },
                     {
-                        label: 'Energia (1-10)',
-                        data: data.map(d => d.energy),
-                        borderColor: '#2ecc71',
-                        backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                        label: 'Pensiero (1-5)',
+                        data: data.map(d => d.thought),
+                        borderColor: '#f1c40f',
+                        backgroundColor: 'rgba(241, 196, 15, 0.1)',
                         tension: 0.3,
                         borderWidth: 2,
-                        yAxisID: 'y'
+                        yAxisID: 'yOther' // Asse Y destro
                     },
                     {
-                        label: 'Ansia/Agitazione (1-10)',
-                        data: data.map(d => d.anxiety),
+                        label: 'Energia (1-5)',
+                        data: data.map(d => d.energy),
                         borderColor: '#e74c3c',
                         backgroundColor: 'rgba(231, 76, 60, 0.1)',
                         tension: 0.3,
                         borderWidth: 2,
-                        yAxisID: 'y'
+                        yAxisID: 'yOther' // Asse Y destro
                     }
                 ]
             },
@@ -452,13 +520,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     intersect: false,
                 },
                 scales: {
-                    y: {
-                        beginAtZero: false,
+                    yMood: { // Asse Y per l'Umore
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
                         min: 0,
                         max: 11,
-                        ticks: {
-                            stepSize: 1
-                        }
+                        ticks: { stepSize: 1 },
+                        title: { display: true, text: 'Umore' }
+                    },
+                    yOther: { // Asse Y per Pensiero ed Energia
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        min: 0,
+                        max: 6,
+                        ticks: { stepSize: 1 },
+                        grid: { drawOnChartArea: false }, // Evita la sovrapposizione delle griglie
+                        title: { display: true, text: 'Pensiero / Energia' }
                     }
                 },
                 plugins: {
@@ -466,8 +545,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         callbacks: {
                             footer: function(tooltipItems) {
                                 const index = tooltipItems[0].dataIndex;
-                                const notes = data[index].notes;
-                                return notes ? 'Note: ' + notes : '';
+                                const entry = data[index];
+                                let footer = [];
+                                if (entry.mixedState) footer.push('Stato Misto: Sì');
+                                if (entry.notes) footer.push('Note: ' + entry.notes);
+                                return footer;
                             }
                         }
                     }
